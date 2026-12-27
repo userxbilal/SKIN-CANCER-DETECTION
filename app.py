@@ -6,7 +6,7 @@ from PIL import Image
 from tensorflow import keras
 from model import MODEL_PATH, RESULTS, load_image
 
-st.set_page_config(page_title="Skin Cancer Detection Using CNN", page_icon="🔬", layout="wide")
+st.set_page_config(page_title="Skin Cancer Detection Using CNN", page_icon=":material/biotech:", layout="wide")
 st.markdown("""<style>
 .block-container {max-width:1100px; padding-top:3rem;}
 .hero {background:linear-gradient(120deg,#0b4f5c,#127c7a); border-radius:18px; padding:2rem 2.2rem; margin-bottom:1.5rem;}
@@ -175,8 +175,8 @@ possible bias across skin tones and cameras, and no way to reject unrelated imag
 
 pages = {"Home": home, "Classify image": classify, "Dataset analysis": dataset,
          "Model performance": performance, "About": about}
-st.sidebar.title("🔬 SkinScan CNN")
-icons = dict(zip(pages, ["🏠", "📷", "📊", "📈", "ℹ️"]))
+st.sidebar.title(":material/biotech: SkinScan CNN")
+icons = dict(zip(pages, [':material/home:', ':material/add_a_photo:', ':material/bar_chart:', ':material/monitoring:', ':material/info:']))
 choice = st.sidebar.radio("Navigation", list(pages), format_func=lambda p: f"{icons[p]}  {p}")
 st.sidebar.warning(DISCLAIMER)
 pages[choice]()
