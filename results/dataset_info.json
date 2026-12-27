@@ -1,0 +1,14 @@
+{
+  "train": {
+    "benign": 4241,
+    "malignant": 3905
+  },
+  "validation": {
+    "benign": 749,
+    "malignant": 689
+  },
+  "test": {
+    "benign": 499,
+    "malignant": 500
+  }
+}
