@@ -8,9 +8,24 @@ from model import MODEL_PATH, RESULTS, load_image
 
 st.set_page_config(page_title="Skin Cancer Detection Using CNN", page_icon="🔬", layout="wide")
 st.markdown("""<style>
-[data-testid="stMetric"] {border:1px solid rgba(128,128,128,.35); border-radius:10px; padding:1rem;}
-h1, h2 {letter-spacing:-0.01em;}
+.block-container {max-width:1100px; padding-top:3rem;}
+.hero {background:linear-gradient(120deg,#0b4f5c,#127c7a); border-radius:18px; padding:2rem 2.2rem; margin-bottom:1.5rem;}
+.hero h1 {color:#fff; margin:0; padding:0; font-size:2.1rem;}
+.hero p {color:#e3f4f2; margin:.6rem 0 0; max-width:60ch;}
+[data-testid="stMetric"] {border:1px solid rgba(18,124,122,.35); border-top:4px solid #127c7a; border-radius:12px; padding:1rem; background:rgba(18,124,122,.06);}
+[data-testid="stSidebar"] {border-right:4px solid #127c7a;}
+[data-testid="stSidebar"] label {padding:.3rem 0;}
+[data-testid="stFileUploaderDropzone"] {border:2px dashed #127c7a; border-radius:14px;}
+[data-testid="stImage"] img {border-radius:14px;}
+.stButton button {width:100%; background:#127c7a; border-color:#127c7a; color:#fff; font-weight:600;}
+.stButton button:hover {background:#0b4f5c; border-color:#0b4f5c; color:#fff;}
+.result {border-radius:14px; padding:1.2rem 1.4rem; margin:1rem 0; color:#fff;}
+.result b {display:block; font-size:1.7rem;}
 </style>""", unsafe_allow_html=True)
+
+
+def hero(title, text):
+    st.markdown(f'<div class="hero"><h1>{title}</h1><p>{text}</p></div>', unsafe_allow_html=True)
 
 DISCLAIMER = ("Educational university project only. This is not a medical diagnosis and cannot "
               "tell whether you have cancer. Consult a qualified dermatologist about any skin concern.")
@@ -36,9 +51,8 @@ def show_image(name, caption):
 
 
 def home():
-    st.title("Skin Cancer Detection Using CNN")
-    st.write("This app uses a Convolutional Neural Network (CNN), a model that learns visual "
-             "patterns, to classify dermoscopic lesion images as benign or malignant.")
+    hero("Skin Cancer Detection Using CNN", "A convolutional neural network that sorts dermoscopic "
+         "lesion images into benign or malignant. Built for learning, not diagnosis.")
     info = read_json("dataset_info.json")
     a, b, c = st.columns(3)
     a.metric("Training images", sum(info["train"].values()) if info else "Not trained")
@@ -52,9 +66,8 @@ def home():
 
 
 def classify():
-    st.title("Classify a skin image")
-    st.write("Upload a close-up **dermoscopic** image like those in the training data. Ordinary "
-             "phone photos or unrelated pictures still get a score, but it is meaningless.")
+    hero("Classify a skin image", "Upload a dermoscopic image, then press Predict.")
+    st.info("Ordinary phone photos give unreliable results, because the model learned only from dermoscopic images.")
     upload = st.file_uploader("Image (JPG, JPEG or PNG)", type=["jpg", "jpeg", "png"])
     if upload is None:
         return
@@ -79,20 +92,19 @@ def classify():
         except Exception as error:  # show any load/prediction problem to the user
             st.error(f"Prediction failed: {error}")
             return
-        if malignant >= 0.5:
-            st.error("Predicted class: Malignant")
-        else:
-            st.success("Predicted class: Benign")
-        st.metric("Confidence in predicted class", f"{max(malignant, 1 - malignant):.1%}")
+        label, colour = ("Malignant", "#b3362d") if malignant >= 0.5 else ("Benign", "#1d7a4f")
+        st.markdown(f'<div class="result" style="background:{colour}">Predicted class<b>{label}</b>'
+                    f'Model score {max(malignant, 1 - malignant):.1%}</div>', unsafe_allow_html=True)
         a, b = st.columns(2)
         a.metric("Benign probability", f"{1 - malignant:.1%}")
         b.metric("Malignant probability", f"{malignant:.1%}")
         st.progress(malignant, text="Malignant score")
-        st.caption("These are model scores, not the real chance of having cancer.")
+        st.caption("These are model scores, not the real chance of having cancer. "
+                   "See a dermatologist about any spot that worries you.")
 
 
 def dataset():
-    st.title("Dataset analysis")
+    hero("Dataset analysis", "What the model learned from.")
     info = read_json("dataset_info.json")
     if not info:
         st.info("No dataset summary yet. Run train.py.")
@@ -109,7 +121,7 @@ def dataset():
 
 
 def performance():
-    st.title("CNN model performance")
+    hero("Model performance", "Results on images kept aside for testing.")
     metrics, history = read_json("metrics.json"), read_json("history.json")
     if metrics:
         for column, key in zip(st.columns(4), ["accuracy", "precision", "recall", "f1"]):
@@ -131,7 +143,7 @@ def performance():
 
 
 def about():
-    st.title("About the project")
+    hero("About the project", "The ideas behind the app, in plain language.")
     st.markdown("""
 **Skin cancer** is the uncontrolled growth of abnormal skin cells. **Melanoma** is a serious type
 that starts in pigment-producing cells. **Benign** means non-cancerous; **malignant** means cancerous.
@@ -149,6 +161,8 @@ possible bias across skin tones and cameras, and no way to reject unrelated imag
 
 pages = {"Home": home, "Classify image": classify, "Dataset analysis": dataset,
          "Model performance": performance, "About": about}
-choice = st.sidebar.radio("Navigation", list(pages))
+st.sidebar.title("🔬 SkinScan CNN")
+icons = dict(zip(pages, ["🏠", "📷", "📊", "📈", "ℹ️"]))
+choice = st.sidebar.radio("Navigation", list(pages), format_func=lambda p: f"{icons[p]}  {p}")
 st.sidebar.warning(DISCLAIMER)
 pages[choice]()
