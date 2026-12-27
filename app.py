@@ -21,6 +21,20 @@ st.markdown("""<style>
 .stButton button:hover {background:#0b4f5c; border-color:#0b4f5c; color:#fff;}
 .result {border-radius:14px; padding:1.2rem 1.4rem; margin:1rem 0; color:#fff;}
 .result b {display:block; font-size:1.7rem;}
+@keyframes rise {from {opacity:0; transform:translateY(16px);} to {opacity:1; transform:none;}}
+@keyframes flow {0%,100% {background-position:0% 50%;} 50% {background-position:100% 50%;}}
+.hero {background-size:220% 220%; animation:rise .6s ease both, flow 9s ease infinite;}
+.result {animation:rise .5s ease both;}
+[data-testid="stMetric"], [data-testid="stImage"] img {animation:rise .6s ease both; transition:transform .25s, box-shadow .25s;}
+[data-testid="stMetric"]:hover {transform:translateY(-6px); box-shadow:0 10px 24px rgba(18,124,122,.3);}
+[data-testid="stImage"] img:hover {transform:scale(1.02); box-shadow:0 10px 28px rgba(0,0,0,.25);}
+[data-testid="stSidebar"] [role="radiogroup"] label {border-radius:10px; padding:.4rem .6rem; transition:background .2s, transform .2s;}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {background:rgba(18,124,122,.15); transform:translateX(6px);}
+.stButton button {transition:transform .2s, box-shadow .2s;}
+.stButton button:hover {transform:translateY(-3px); box-shadow:0 8px 18px rgba(18,124,122,.4);}
+[data-testid="stFileUploaderDropzone"] {transition:background .25s;}
+[data-testid="stFileUploaderDropzone"]:hover {background:rgba(18,124,122,.12);}
+@media (prefers-reduced-motion:reduce) {* {animation:none !important; transition:none !important;}}
 </style>""", unsafe_allow_html=True)
 
 
